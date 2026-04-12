@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARW to JPG - Fast Extraction</title>
+    <meta name="description" content="Extract JPEG previews from Sony ARW files directly in your browser. Fast, secure, and no server upload.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="glass-bg"></div>
+    
+    <nav class="top-nav">
+        <div class="nav-links">
+            <a href="index.html" class="nav-item active">
+                <i data-lucide="camera"></i>
+                ARW Extractor
+            </a>
+            <a href="selector.html" class="nav-item">
+                <i data-lucide="filter"></i>
+                File Selector
+            </a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header>
+            <div class="logo">
+                <i data-lucide="camera" class="icon-logo"></i>
+                <h1>ARW<span>Extractor</span></h1>
+            </div>
+            <p class="subtitle">Lightning-fast JPEG preview extraction from RAW files</p>
+        </header>
+
+        <section class="upload-section" id="drop-zone">
+            <input type="file" id="file-input" multiple accept=".arw" hidden>
+            <div class="upload-content">
+                <div class="icon-box">
+                    <i data-lucide="upload-cloud" class="upload-icon"></i>
+                </div>
+                <h3>Drag ARW files here</h3>
+                <p>or click to browse your computer</p>
+                <span class="hint">All processing happens locally in your browser</span>
+            </div>
+        </section>
+
+        <section class="processing-section" id="processing-view" style="display: none;">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="label">Files:</span>
+                    <span id="total-count" class="value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Progress:</span>
+                    <span id="progress-percent" class="value">0%</span>
+                </div>
+            </div>
+            
+            <div class="progress-main">
+                <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div id="file-list" class="file-list">
+                <!-- File items dynamically added -->
+            </div>
+
+            <div class="actions">
+                <button id="download-btn" class="btn primary" disabled>
+                    <i data-lucide="download"></i>
+                    Download ZIP Package
+                </button>
+                <button id="reset-btn" class="btn secondary">
+                    Clear All
+                </button>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 ARW Extractor Pro. 100% Client-Side Processing.</p>
+        </footer>
+    </main>
+
+    <script src="main.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

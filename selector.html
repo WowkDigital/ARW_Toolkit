@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick File Selector</title>
+    <meta name="description" content="Quickly select specific photos from a folder based on a list of names.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="selector.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="glass-bg"></div>
+    
+    <nav class="top-nav">
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">
+                <i data-lucide="camera"></i>
+                ARW Extractor
+            </a>
+            <a href="selector.html" class="nav-item selector-active">
+                <i data-lucide="filter"></i>
+                File Selector
+            </a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header>
+            <div class="logo">
+                <i data-lucide="filter" class="icon-logo"></i>
+                <h1>File<span>Selector</span></h1>
+            </div>
+            <p class="subtitle">Export selected photos based on a list of names</p>
+        </header>
+
+        <section class="config-section card">
+            <div class="input-group">
+                <label>1. Paste list of file names (one per line)</label>
+                <textarea id="names-list" placeholder="Example:&#10;DSC00123&#10;DSC00125&#10;_MG_9982"></textarea>
+                <span class="hint">Extensions are ignored (.jpg, .arw, etc.)</span>
+            </div>
+
+            <div class="input-group">
+                <label>2. Choose Source Folder</label>
+                <button id="select-folder-btn" class="btn secondary">
+                    <i data-lucide="folder-open"></i>
+                    Select Photo Folder
+                </button>
+                <p id="folder-status" class="status-text">No folder selected</p>
+            </div>
+
+            <div class="actions">
+                <button id="process-btn" class="btn primary" disabled title="Find files and prepare for export">
+                    <i data-lucide="play"></i>
+                    Start Scanning
+                </button>
+                <div class="export-options" style="display: none; width: 100%; gap: 0.75rem; flex-direction: column;" id="export-options">
+                    <button id="export-folder-btn" class="btn primary accent-btn">
+                        <i data-lucide="folder-plus"></i>
+                        Copy to New Folder (Direct)
+                    </button>
+                    <button id="export-zip-btn" class="btn secondary">
+                        <i data-lucide="file-archive"></i>
+                        Download as ZIP Package
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="results-view" class="results-section card" style="display: none;">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="label">Target:</span>
+                    <span id="target-count" class="value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Found:</span>
+                    <span id="found-count" class="value">0</span>
+                </div>
+            </div>
+
+            <div class="progress-main">
+                <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div id="logs" class="logs-container">
+                <!-- Processing logs -->
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 File Selector Pro. Works locally.</p>
+        </footer>
+    </main>
+
+    <script src="selector.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
