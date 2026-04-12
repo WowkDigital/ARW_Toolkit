@@ -1,5 +1,7 @@
 # ARW Toolkit 📸
 
+[![Open Web App](https://img.shields.io/badge/Open%20Web%20App-Click%20Here-blueviolet?style=for-the-badge&logo=googlechrome&logoColor=white)](https://wowkdigital.github.io/ARW_Toolkit/)
+
 A powerful, high-performance web toolset for photographers. Process Sony ARW files directly in your browser with zero server uploads.
 
 ## Features
