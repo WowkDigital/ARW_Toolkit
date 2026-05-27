@@ -70,38 +70,43 @@ const ImageProcessor = {
     async applyOrientation(imageBlob, orientation) {
         if (orientation === 1) return imageBlob;
 
-        return new Promise((resolve) => {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                
-                let width = img.width;
-                let height = img.height;
+        // Use createImageBitmap for hardware-accelerated decoding off the main thread
+        const imgBitmap = await createImageBitmap(imageBlob);
+        
+        try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const width = imgBitmap.width;
+            const height = imgBitmap.height;
 
-                if (orientation > 4 && orientation < 9) {
-                    canvas.width = height;
-                    canvas.height = width;
-                } else {
-                    canvas.width = width;
-                    canvas.height = height;
-                }
+            if (orientation > 4 && orientation < 9) {
+                canvas.width = height;
+                canvas.height = width;
+            } else {
+                canvas.width = width;
+                canvas.height = height;
+            }
 
-                switch (orientation) {
-                    case 2: ctx.transform(-1, 0, 0, 1, width, 0); break;
-                    case 3: ctx.transform(-1, 0, 0, -1, width, height); break;
-                    case 4: ctx.transform(1, 0, 0, -1, 0, height); break;
-                    case 5: ctx.transform(0, 1, 1, 0, 0, 0); break;
-                    case 6: ctx.transform(0, 1, -1, 0, height, 0); break;
-                    case 7: ctx.transform(0, -1, -1, 0, height, width); break;
-                    case 8: ctx.transform(0, -1, 1, 0, 0, width); break;
-                }
+            switch (orientation) {
+                case 2: ctx.transform(-1, 0, 0, 1, width, 0); break;
+                case 3: ctx.transform(-1, 0, 0, -1, width, height); break;
+                case 4: ctx.transform(1, 0, 0, -1, 0, height); break;
+                case 5: ctx.transform(0, 1, 1, 0, 0, 0); break;
+                case 6: ctx.transform(0, 1, -1, 0, height, 0); break;
+                case 7: ctx.transform(0, -1, -1, 0, height, width); break;
+                case 8: ctx.transform(0, -1, 1, 0, 0, width); break;
+            }
 
-                ctx.drawImage(img, 0, 0);
+            ctx.drawImage(imgBitmap, 0, 0);
+            
+            return new Promise((resolve) => {
                 canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.95);
-            };
-            img.src = URL.createObjectURL(imageBlob);
-        });
+            });
+        } finally {
+            // Immediately release graphic memory resources
+            imgBitmap.close();
+        }
     }
 };
 
@@ -163,28 +168,52 @@ async function handleFiles(files) {
 
 async function processNext() {
     let completedCount = 0;
-
-    for (const file of filesToProcess) {
+    const totalFiles = filesToProcess.length;
+    // Determine optimal concurrency (number of files processed simultaneously)
+    // Clamped between 1 and 6 to avoid browser tab crashes due to RAM limitations with large RAW files
+    const concurrencyLimit = Math.max(1, Math.min(navigator.hardwareConcurrency || 4, 6));
+    
+    // Add all files to the UI list immediately as pending/processing
+    const fileItems = filesToProcess.map(file => {
         const itemEl = createFileListItem(file.name);
         fileList.appendChild(itemEl);
+        return { file, itemEl };
+    });
 
-        try {
-            const jpegBlob = await ImageProcessor.convertArwToJpeg(file);
-            const jpgName = file.name.replace(/\.arw$/i, '.jpg');
+    let index = 0;
+
+    async function worker() {
+        while (index < totalFiles) {
+            const currentIndex = index++;
+            if (currentIndex >= totalFiles) break;
             
-            zip.file(jpgName, jpegBlob);
+            const { file, itemEl } = fileItems[currentIndex];
             
-            updateFileStatus(itemEl, 'Ready', 'status-done', 'check-circle');
+            try {
+                const jpegBlob = await ImageProcessor.convertArwToJpeg(file);
+                const jpgName = file.name.replace(/\.arw$/i, '.jpg');
+                
+                zip.file(jpgName, jpegBlob);
+                updateFileStatus(itemEl, 'Ready', 'status-done', 'check-circle');
+            } catch (error) {
+                console.error(error);
+                updateFileStatus(itemEl, 'Error', 'status-error', 'alert-circle');
+            }
+
             completedCount++;
-        } catch (error) {
-            console.error(error);
-            updateFileStatus(itemEl, 'Error', 'status-error', 'alert-circle');
+            const percent = Math.round((completedCount / totalFiles) * 100);
+            progressPercentEl.textContent = `${percent}%`;
+            progressFill.style.width = `${percent}%`;
         }
-
-        const percent = Math.round((completedCount / filesToProcess.length) * 100);
-        progressPercentEl.textContent = `${percent}%`;
-        progressFill.style.width = `${percent}%`;
     }
+
+    // Spawn concurrent workers
+    const workers = [];
+    for (let i = 0; i < concurrencyLimit; i++) {
+        workers.push(worker());
+    }
+
+    await Promise.all(workers);
 
     downloadBtn.disabled = false;
     lucide.createIcons();
