@@ -116,6 +116,8 @@ const fileInput = document.getElementById('file-input');
 const processingView = document.getElementById('processing-view');
 const fileList = document.getElementById('file-list');
 const totalCountEl = document.getElementById('total-count');
+const processedCountEl = document.getElementById('processed-count');
+const processingSpeedEl = document.getElementById('processing-speed');
 const progressPercentEl = document.getElementById('progress-percent');
 const progressFill = document.getElementById('progress-fill');
 const downloadBtn = document.getElementById('download-btn');
@@ -173,6 +175,11 @@ async function processNext() {
     // Clamped between 1 and 6 to avoid browser tab crashes due to RAM limitations with large RAW files
     const concurrencyLimit = Math.max(1, Math.min(navigator.hardwareConcurrency || 4, 6));
     
+    // Initialize stats
+    processedCountEl.textContent = "0";
+    totalCountEl.textContent = totalFiles;
+    processingSpeedEl.textContent = "0.0 img/s";
+
     // Add all files to the UI list immediately as pending/processing
     const fileItems = filesToProcess.map(file => {
         const itemEl = createFileListItem(file.name);
@@ -181,6 +188,7 @@ async function processNext() {
     });
 
     let index = 0;
+    const startTime = performance.now();
 
     async function worker() {
         while (index < totalFiles) {
@@ -201,6 +209,15 @@ async function processNext() {
             }
 
             completedCount++;
+            
+            // Calculate elapsed time and average speed
+            const elapsedSeconds = (performance.now() - startTime) / 1000;
+            const imgPerSecond = elapsedSeconds > 0 ? (completedCount / elapsedSeconds).toFixed(1) : "0.0";
+
+            // Update UI elements
+            processedCountEl.textContent = completedCount;
+            processingSpeedEl.textContent = `${imgPerSecond} img/s`;
+            
             const percent = Math.round((completedCount / totalFiles) * 100);
             progressPercentEl.textContent = `${percent}%`;
             progressFill.style.width = `${percent}%`;
