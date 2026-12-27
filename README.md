@@ -8,14 +8,22 @@ A powerful, high-performance web toolset for photographers. Process Sony ARW fil
 
 ### 1. ARW to JPG Extractor
 - **Instant Extraction**: Grab high-quality JPEG previews embedded in Sony ARW (RAW) files.
-- **Auto-Orientation**: Automatically detects EXIF orientation flags and rotates images correctly using Canvas API.
-- **Batch Processing**: Process multiple files at once and download them as a single ZIP archive.
+- **Auto-Orientation & Quality Control**: Toggle Canvas auto-rotation and adjust JPEG quality (or disable rotation to keep the original embedded JPEG and EXIF untouched).
+- **Direct Folder or ZIP Export**: Save extracted JPGs straight to a chosen folder (File System Access API) or download them as an uncompressed (`STORE`) ZIP archive.
+- **Duplicate-Safe & Fast**: Processes files concurrently in Web Workers with live status icons and automatic filename deduplication.
 - **100% Client-Side**: Your photos never leave your computer. Processing happens entirely in your RAM.
 
 ### 2. Quick File Selector
-- **Name-Based Matching**: Paste a list of file names (from Excel, Lightroom, or a text file), and the tool will find them for you.
-- **Direct Folder Export**: Uses the modern **File System Access API** to create a new folder on your disk and copy matching files directly into it.
-- **Extension Agnostic**: Automatically matches names regardless of file extensions (.ARW, .jpg, .png, etc.).
+- **Flexible Name Matching**: Paste a list of file names separated by newlines, commas, semicolons, or tabs (from Excel, Lightroom, or a text file) with automatic deduplication.
+- **Subfolder Scan & Extension Filter**: Optionally include subfolders and filter by `All files`, `ARW only`, `JPG / JPEG only`, or `ARW + JPG`.
+- **Missing Files Report**: See matched target counts alongside any missing file names right in the scan log.
+- **Direct Folder or ZIP Export**: Uses the modern **File System Access API** to copy matching files into a new folder, or downloads them as a `STORE` ZIP archive.
+
+## Tests
+Run the built-in Node unit tests for the TIFF/IFD parser:
+```bash
+npm test
+```
 
 ## Getting Started
 

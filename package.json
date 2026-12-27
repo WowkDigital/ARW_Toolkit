@@ -1,11 +1,12 @@
 {
   "name": "arw-to-jpg-extractor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Sony ARW to JPG extractor web app",
   "scripts": {
-    "start": "npx serve ."
+    "start": "npx serve .",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "MIT"
 }

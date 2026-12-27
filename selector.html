@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
     <div class="glass-bg"></div>
@@ -40,9 +40,25 @@
 
         <section class="config-section card">
             <div class="input-group">
-                <label>1. Paste list of file names (one per line)</label>
+                <label>1. Paste list of file names (one per line, comma, semicolon, or tab separated)</label>
                 <textarea id="names-list" placeholder="Example:&#10;DSC00123&#10;DSC00125&#10;_MG_9982"></textarea>
-                <span class="hint">Extensions are ignored (.jpg, .arw, etc.)</span>
+                <span class="hint">Extensions are ignored (.jpg, .arw, etc.) &bull; duplicates removed automatically</span>
+            </div>
+
+            <div class="selector-options">
+                <label class="option-toggle">
+                    <input type="checkbox" id="recursive-scan">
+                    <span>Include subfolders</span>
+                </label>
+                <div class="ext-filter-group">
+                    <label for="ext-filter">File type:</label>
+                    <select id="ext-filter" class="select-input">
+                        <option value="all">All files</option>
+                        <option value="arw">ARW only</option>
+                        <option value="jpg">JPG / JPEG only</option>
+                        <option value="raw_jpg">ARW + JPG</option>
+                    </select>
+                </div>
             </div>
 
             <div class="input-group">
@@ -68,6 +84,10 @@
                         <i data-lucide="file-archive"></i>
                         Download as ZIP Package
                     </button>
+                    <button id="rescan-btn" class="btn secondary">
+                        <i data-lucide="refresh-cw"></i>
+                        Scan Again
+                    </button>
                 </div>
             </div>
         </section>
@@ -79,7 +99,11 @@
                     <span id="target-count" class="value">0</span>
                 </div>
                 <div class="stat-item">
-                    <span class="label">Found:</span>
+                    <span class="label">Matched:</span>
+                    <span id="matched-count" class="value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="label">Files:</span>
                     <span id="found-count" class="value">0</span>
                 </div>
             </div>
@@ -96,7 +120,7 @@
         </section>
 
         <footer>
-            <p>&copy; 2024 File Selector Pro. Works locally.</p>
+            <p>&copy; 2026 ARW Toolkit. 100% Client-Side Processing.</p>
         </footer>
     </main>
 

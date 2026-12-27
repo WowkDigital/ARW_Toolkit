@@ -61,7 +61,44 @@ textarea:focus {
 
 .log-success { color: var(--accent); }
 .log-error { color: #f43f5e; }
+.log-warning { color: #fbbf24; }
 .log-info { color: var(--text-dim); }
+
+.selector-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    padding: 0.85rem 1rem;
+    background: rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 0.9rem;
+}
+
+.ext-filter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-dim);
+}
+
+.select-input {
+    background: rgba(15, 23, 42, 0.9);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.select-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
 
 .link-btn {
     text-decoration: none;

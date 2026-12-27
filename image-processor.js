@@ -1,15 +1,28 @@
 const ImageProcessor = {
-    async convertArwToJpeg(file) {
+    async convertArwToJpeg(file, options = {}) {
+        const { autoRotate = true, quality = 0.95 } = options;
         const { offset, length, orientation } = await this.findJpegInArw(file);
         if (!offset || !length || offset + length > file.size) {
             throw new Error('No valid JPEG preview found inside ARW file.');
         }
 
-        return this.applyOrientation(file.slice(offset, offset + length, 'image/jpeg'), orientation);
+        const soi = await this.readView(file, offset, 2);
+        if (soi.getUint8(0) !== 0xff || soi.getUint8(1) !== 0xd8) {
+            throw new Error('Embedded preview is not a valid JPEG.');
+        }
+
+        const jpegBlob = file.slice(offset, offset + length, 'image/jpeg');
+        if (!autoRotate) {
+            return jpegBlob;
+        }
+
+        return this.applyOrientation(jpegBlob, orientation, quality);
     },
 
     async readView(file, offset, length) {
-        if (offset + length > file.size) throw new Error('Truncated TIFF data.');
+        if (offset < 0 || length < 0 || offset + length > file.size) {
+            throw new Error('Truncated TIFF data.');
+        }
         return new DataView(await file.slice(offset, offset + length).arrayBuffer());
     },
 
@@ -38,6 +51,9 @@ const ImageProcessor = {
         if (visited.has(ifdOffset)) {
             return { offset: 0, length: 0, orientation: 1, nextIfdOffset: 0 };
         }
+        if (ifdOffset < 0 || ifdOffset + 2 > file.size) {
+            throw new Error('Truncated TIFF data.');
+        }
         visited.add(ifdOffset);
 
         // A small initial read usually contains the entire directory.
@@ -45,6 +61,9 @@ const ImageProcessor = {
         const count = entries.getUint16(0, littleEndian);
         const nextOffsetPosition = 2 + count * 12;
         const directoryLength = nextOffsetPosition + 4;
+        if (ifdOffset + directoryLength > file.size) {
+            throw new Error('Truncated TIFF data.');
+        }
         if (directoryLength > entries.byteLength) {
             entries = await this.readView(file, ifdOffset, directoryLength);
         }
@@ -69,6 +88,9 @@ const ImageProcessor = {
             if (!subCount || !value) continue;
 
             // Multiple SubIFD offsets are stored in a separate array.
+            if (subCount > 1 && value + subCount * 4 > file.size) {
+                throw new Error('Truncated TIFF data.');
+            }
             const offsets = subCount > 1 ? await this.readView(file, value, subCount * 4) : null;
             for (let j = 0; j < subCount; j++) {
                 const childOffset = offsets ? offsets.getUint32(j * 4, littleEndian) : value;
@@ -82,12 +104,21 @@ const ImageProcessor = {
             }
         }
 
-        return { offset, length, orientation, nextIfdOffset: entries.getUint32(nextOffsetPosition, littleEndian) };
+        return {
+            offset,
+            length,
+            orientation,
+            nextIfdOffset: nextOffsetPosition + 4 <= entries.byteLength
+                ? entries.getUint32(nextOffsetPosition, littleEndian)
+                : 0
+        };
     },
 
     // Image rotation on Canvas based on Orientation flag
-    async applyOrientation(imageBlob, orientation) {
-        if (orientation === 1) return imageBlob;
+    async applyOrientation(imageBlob, orientation, quality = 0.95) {
+        if (!(orientation >= 2 && orientation <= 8)) return imageBlob;
+
+        const q = Math.min(1, Math.max(0.5, Number(quality) || 0.95));
 
         // Use createImageBitmap for hardware-accelerated decoding off the main thread
         const imgBitmap = await createImageBitmap(imageBlob);
@@ -122,14 +153,14 @@ const ImageProcessor = {
             ctx.drawImage(imgBitmap, 0, 0);
 
             if (typeof canvas.convertToBlob === 'function') {
-                return await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
+                return await canvas.convertToBlob({ type: 'image/jpeg', quality: q });
             }
 
             return await new Promise((resolve, reject) => {
                 canvas.toBlob((blob) => {
                     if (blob) resolve(blob);
                     else reject(new Error('Could not encode JPEG.'));
-                }, 'image/jpeg', 0.95);
+                }, 'image/jpeg', q);
             });
         } finally {
             // Immediately release graphic memory resources
@@ -137,3 +168,7 @@ const ImageProcessor = {
         }
     }
 };
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ImageProcessor;
+}

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
     <div class="glass-bg"></div>
@@ -36,6 +36,17 @@
             </div>
             <p class="subtitle">Lightning-fast JPEG preview extraction from RAW files</p>
         </header>
+
+        <section class="options-bar" id="options-bar">
+            <label class="option-toggle">
+                <input type="checkbox" id="auto-rotate" checked>
+                <span>Auto-rotate (Canvas)</span>
+            </label>
+            <div class="quality-control" id="quality-control">
+                <label for="jpeg-quality">JPEG Quality: <strong id="quality-value">95%</strong></label>
+                <input type="range" id="jpeg-quality" min="70" max="100" value="95">
+            </div>
+        </section>
 
         <section class="upload-section" id="drop-zone">
             <input type="file" id="file-input" multiple accept=".arw" hidden>
@@ -76,6 +87,10 @@
             </div>
 
             <div class="actions">
+                <button id="save-folder-btn" class="btn primary accent-btn" disabled>
+                    <i data-lucide="folder-plus"></i>
+                    Save to Folder
+                </button>
                 <button id="download-btn" class="btn primary" disabled>
                     <i data-lucide="download"></i>
                     Download ZIP Package
@@ -87,7 +102,7 @@
         </section>
 
         <footer>
-            <p>&copy; 2024 ARW Extractor Pro. 100% Client-Side Processing.</p>
+            <p>&copy; 2026 ARW Toolkit. 100% Client-Side Processing.</p>
         </footer>
     </main>
 
